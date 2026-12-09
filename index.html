@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>J.A.R.V.I.S. // MK-XIII</title>
+<style>
+  body { background:#020812; color:#ccf9ff; font-family:Consolas,monospace; margin:0; display:flex; justify-content:center; align-items:center; min-height:100vh; }
+  .box { width:560px; background:#041322; border:2px solid #00e5ff; padding:32px; box-shadow:0 0 30px rgba(0,229,255,0.2); }
+  h1 { color:#00e5ff; margin:0 0 8px; letter-spacing:2px; }
+  .sub { color:#80f7ff; font-size:13px; margin-bottom:24px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
+  .card { background:#020a14; border:1px solid #0e4d75; padding:12px; font-size:12px; }
+  .card b { color:#00e5ff; display:block; margin-bottom:4px; }
+  .redeem { display:flex; gap:10px; }
+  input { flex:1; background:#020812; border:1px solid #00e5ff; color:#fff; padding:12px; font-family:Consolas,monospace; font-size:14px; outline:none; }
+  button { background:#00e5ff; color:#020812; border:none; padding:12px 20px; font-family:Consolas,monospace; font-weight:bold; cursor:pointer; }
+  button:hover { background:#80f7ff; }
+  #res { margin-top:18px; padding:14px; border:1px solid #ff007f; background:#17020c; color:#ffcce6; display:none; font-size:13px; }
+  a.dl { display:inline-block; margin-top:10px; background:#ff007f; color:#fff; padding:10px 16px; text-decoration:none; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>◈ J.A.R.V.I.S. // MK-XIII</h1>
+  <div class="sub">NEURAL DESKTOP ASSISTANT • SYSTEM-PORTAL</div>
+  <div class="grid">
+    <div class="card"><b>3D ORBITAL HUD</b>Schwebende Lichtfaden-Kugel mit Live-Sprachwelle, Mausrad-Zoom & System-Menü.</div>
+    <div class="card"><b>STERN-EINGABE</b>Doppelklick-Laserbogen mit Schnellbefehlen, Voice-Control & Live-Updates.</div>
+  </div>
+  <div class="redeem">
+    <input id="code" placeholder="ZUGANGSCODE EINGEBEN...">
+    <button onclick="check()">EINLÖSEN ➤</button>
+  </div>
+  <div id="res"></div>
+</div>
+<script>
+const REPO = "https://githubusercontent.com";
+function check() {
+  const c = document.getElementById("code").value.trim().toUpperCase();
+  const r = document.getElementById("res");
+  r.style.display = "block";
+  if (c === "JARVIS-HUD") {
+    r.innerHTML = "<b>✔ CODE AKZEPTIERT: HINTERGRUND-EDITION (3D-KUGEL)</b><br>Erstellt automatisch den Ordner <code>Jarvis</code> auf deinem Desktop.<br><a class='dl' href='#' onclick=\"dl('hud')\">⬇ INSTALLER HERUNTERLADEN</a>";
+  } else if (c === "JARVIS-CORE") {
+    r.innerHTML = "<b>✔ CODE AKZEPTIERT: SICHTBARE TERMINAL-EDITION</b><br>Erstellt den Ordner <code>Jarvis</code> mit Konsolen-Ansicht auf deinem Desktop.<br><a class='dl' href='#' onclick=\"dl('core')\">⬇ INSTALLER HERUNTERLADEN</a>";
+  } else {
+    r.innerHTML = "<b>✕ UNGÜLTIGER CODE</b><br>Bitte gültigen Zugangscode eingeben.";
+  }
+}
+function dl(mode) {
+  const startFile = mode === "hud" ? "Jarvis_Hintergrund.bat" : "Jarvis_Sichtbar.bat";
+  const bat = `@echo off\r\nmkdir "%USERPROFILE%\\Desktop\\Jarvis" 2>nul\r\ncd /d "%USERPROFILE%\\Desktop\\Jarvis"\r\necho Lade J.A.R.V.I.S. (${mode.toUpperCase()})...\r\ncurl -sL "${REPO}/hud.py" -o hud.py\r\ncurl -sL "${REPO}/eingabe.py" -o eingabe.py\r\ncurl -sL "${REPO}/jarvis.pyw" -o jarvis.pyw\r\ncurl -sL "${REPO}/befehle.py" -o befehle.py\r\ncurl -sL "${REPO}/${startFile}" -o "${startFile}"\r\necho Fertig! Starte J.A.R.V.I.S....\r\nstart "" "${startFile}"\r\n`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bat], {type: "application/bat"}));
+  a.download = `Jarvis_${mode.toUpperCase()}_Setup.bat`;
+  a.click();
+}
+</script>
+</body>
+</html>
