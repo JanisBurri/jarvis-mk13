@@ -2,59 +2,101 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<title>J.A.R.V.I.S. // MK-XIII</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S. // MK-XVII FULLSCREEN COMMAND</title>
 <style>
-  body { background:#020812; color:#ccf9ff; font-family:Consolas,monospace; margin:0; display:flex; justify-content:center; align-items:center; min-height:100vh; }
-  .box { width:560px; background:#041322; border:2px solid #00e5ff; padding:32px; box-shadow:0 0 30px rgba(0,229,255,0.2); }
-  h1 { color:#00e5ff; margin:0 0 8px; letter-spacing:2px; }
-  .sub { color:#80f7ff; font-size:13px; margin-bottom:24px; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
-  .card { background:#020a14; border:1px solid #0e4d75; padding:12px; font-size:12px; }
-  .card b { color:#00e5ff; display:block; margin-bottom:4px; }
-  .redeem { display:flex; gap:10px; }
-  input { flex:1; background:#020812; border:1px solid #00e5ff; color:#fff; padding:12px; font-family:Consolas,monospace; font-size:14px; outline:none; }
-  button { background:#00e5ff; color:#020812; border:none; padding:12px 20px; font-family:Consolas,monospace; font-weight:bold; cursor:pointer; }
-  button:hover { background:#80f7ff; }
-  #res { margin-top:18px; padding:14px; border:1px solid #ff007f; background:#17020c; color:#ffcce6; display:none; font-size:13px; }
-  a.dl { display:inline-block; margin-top:10px; background:#ff007f; color:#fff; padding:10px 16px; text-decoration:none; font-weight:bold; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; min-height: 100vh; background: radial-gradient(circle at 50% 0%, #0b3054 0%, #020812 55%, #010308 100%); color: #ccf9ff; font-family: Consolas, monospace; overflow-x: hidden; display: flex; flex-direction: column; }
+  #bg-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+  .scanlines { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(rgba(0,229,255,0.025) 50%, rgba(0,0,0,0.22) 50%); background-size: 100% 4px; }
+  header { position: sticky; top: 0; z-index: 10; width: 100%; background: rgba(2, 10, 22, 0.94); border-bottom: 2px solid #00e5ff; box-shadow: 0 4px 35px rgba(0, 229, 255, 0.25); backdrop-filter: blur(14px); }
+  .topbar { width: 100%; padding: 12px 3vw; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #80f7ff; letter-spacing: 1.5px; border-bottom: 1px solid rgba(0, 229, 255, 0.18); }
+  .brand { font-size: 20px; font-weight: bold; color: #fff; letter-spacing: 3px; text-shadow: 0 0 18px #00e5ff; }
+  .brand span { color: #00e5ff; }
+  .status-dot { display: inline-block; width: 9px; height: 9px; background: #00e5ff; border-radius: 50%; box-shadow: 0 0 12px #00e5ff; margin-right: 8px; }
+  .nav { width: 100%; padding: 12px 3vw; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .tab-btn { background: rgba(4, 24, 44, 0.88); border: 1px solid #0e4d75; color: #80f7ff; padding: 11px 18px; font-family: inherit; font-size: 12px; font-weight: bold; letter-spacing: 1.2px; cursor: pointer; }
+  .tab-btn:hover { border-color: #00e5ff; color: #fff; }
+  .tab-btn.active { background: #00e5ff; color: #020812; border-color: #00e5ff; }
+  .tab-btn.demo-btn { border-color: #ffab00; color: #ffe082; }
+  .tab-btn.demo-btn:hover, .tab-btn.demo-btn.active { background: #ffab00; color: #020812; border-color: #ffab00; }
+  .tab-btn.cta { border-color: #ff007f; color: #ff80bf; margin-left: auto; }
+  .tab-btn.cta:hover, .tab-btn.cta.active { background: #ff007f; color: #fff; border-color: #ff007f; }
+  main { position: relative; z-index: 2; flex: 1; width: 100%; padding: 28px 3vw 40px; }
+  .page { display: none; width: 100%; }
+  .page.active { display: block; }
+  .hero-full { width: 100%; display: grid; grid-template-columns: 260px 1fr 300px; gap: 30px; align-items: center; background: rgba(3, 15, 30, 0.94); border: 2px solid #00e5ff; padding: 32px; margin-bottom: 26px; box-shadow: 0 0 50px rgba(0, 229, 255, 0.22); }
+  @media (max-width: 1100px) { .hero-full { grid-template-columns: 230px 1fr; } .hero-telemetry { display: none; } }
+  @media (max-width: 760px) { .hero-full { grid-template-columns: 1fr; text-align: center; } }
+  .orb-stage { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .orb-hint { font-size: 11px; color: #67d7eb; letter-spacing: 1.5px; margin-top: 6px; }
+  .badge { display: inline-block; background: rgba(0,229,255,0.12); border: 1px solid #00e5ff; color: #00e5ff; font-size: 11.5px; padding: 5px 12px; margin-bottom: 12px; letter-spacing: 1.5px; }
+  h1 { font-size: clamp(28px, 3.2vw, 44px); color: #fff; letter-spacing: 3px; text-shadow: 0 0 24px rgba(0, 229, 255, 0.7); }
+  h1 span { color: #00e5ff; }
+  h2 { font-size: 24px; color: #fff; letter-spacing: 2px; margin-bottom: 16px; border-left: 4px solid #00e5ff; padding-left: 14px; }
+  .lead { color: #9ceeff; font-size: 14.5px; line-height: 1.65; margin-top: 10px; }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 20px; }
+  .btn-main { background: #00e5ff; color: #020812; border: none; padding: 14px 24px; font-family: inherit; font-weight: bold; font-size: 13px; letter-spacing: 1.5px; cursor: pointer; }
+  .btn-sec { background: rgba(255, 0, 127, 0.16); color: #ff80bf; border: 1px solid #ff007f; padding: 14px 24px; font-family: inherit; font-weight: bold; font-size: 13px; letter-spacing: 1.5px; cursor: pointer; }
+  .hero-telemetry { background: rgba(2, 9, 18, 0.9); border: 1px solid #0e4d75; padding: 18px; font-size: 12px; }
+  .tele-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(0,229,255,0.12); color: #80f7ff; }
+  .tele-row b { color: #fff; }
+  .grid-wide { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+  .holo-card { background: rgba(3, 14, 28, 0.94); border: 1px solid #0e4d75; padding: 22px; }
+  .holo-card:hover { border-color: #00e5ff; box-shadow: 0 10px 28px rgba(0, 229, 255, 0.22); }
+  .holo-img { width: 100%; height: 150px; background: #01060e; border: 1px solid rgba(0,229,255,0.25); margin-bottom: 14px; display: block; }
+  .card-tag { color: #00e5ff; font-size: 11.5px; font-weight: bold; letter-spacing: 1.5px; margin-bottom: 6px; }
+  .holo-card h3 { color: #fff; font-size: 18px; margin-bottom: 8px; }
+  .holo-card p { color: #88c9d6; font-size: 13.5px; line-height: 1.6; }
+  .sandbox { position: relative; width: 100%; height: 64vh; min-height: 460px; background: radial-gradient(circle at 20% 30%, #07223d 0%, #020812 75%); border: 2px solid #00e5ff; overflow: hidden; }
+  #demo-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+  .demo-hud-bar { position: absolute; top: 16px; left: 20px; right: 20px; z-index: 3; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; pointer-events: none; font-size: 12px; color: #80f7ff; }
+  .demo-controls { pointer-events: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { background: rgba(4, 24, 44, 0.92); border: 1px solid #00e5ff; color: #ccf9ff; padding: 8px 14px; font-family: inherit; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .chip.pink { border-color: #ff007f; color: #ffcce6; background: rgba(36, 4, 20, 0.92); }
+  .demo-popup { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0.8); width: 90%; max-width: 560px; background: rgba(17, 1, 9, 0.97); border: 2px solid #ff007f; padding: 22px; z-index: 5; opacity: 0; pointer-events: none; transition: 0.25s; }
+  .demo-popup.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+  .demo-reply { position: absolute; bottom: 18px; left: 20px; right: 20px; z-index: 4; background: rgba(2, 12, 24, 0.94); border-left: 4px solid #00e5ff; padding: 15px 20px; font-size: 14px; color: #fff; }
+  .timeline { border-left: 2px solid #00e5ff; margin-left: 12px; padding-left: 28px; display: flex; flex-direction: column; gap: 20px; }
+  .tl-item { position: relative; background: rgba(3, 14, 28, 0.92); border: 1px solid #0e4d75; padding: 20px 24px; }
+  .tl-ver { color: #ffcce6; background: rgba(255,0,127,0.2); border: 1px solid #ff007f; font-size: 11px; padding: 3px 9px; display: inline-block; margin-bottom: 8px; }
+  .doc-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+  .doc-table th, .doc-table td { border: 1px solid #0e4d75; padding: 14px 18px; text-align: left; }
+  .doc-table th { background: rgba(0, 229, 255, 0.14); color: #fff; }
+  .doc-table td code { color: #ff80bf; background: rgba(255,0,127,0.14); padding: 3px 7px; }
+  .terminal { width: 100%; background: #14020b; border: 2px solid #ff007f; padding: 32px; }
+  .redeem { display: flex; gap: 14px; flex-wrap: wrap; }
+  input.cyber-in { flex: 1; min-width: 220px; background: #210413; border: 1px solid #ff3399; color: #fff; padding: 14px 16px; font-family: inherit; font-size: 14px; outline: none; }
+  button.btn-redeem { background: #ff007f; color: #fff; border: none; padding: 14px 28px; font-family: inherit; font-weight: bold; font-size: 13px; cursor: pointer; }
+  #res { margin-top: 20px; padding: 20px; border-left: 4px solid #00e5ff; background: rgba(0, 229, 255, 0.08); display: none; font-size: 14px; line-height: 1.65; }
+  a.dl { display: inline-block; margin-top: 14px; background: #00e5ff; color: #020812; padding: 13px 24px; text-decoration: none; font-weight: bold; }
+  footer { position: relative; z-index: 2; width: 100%; background: rgba(2, 10, 20, 0.94); border-top: 1px solid rgba(0, 229, 255, 0.25); padding: 18px 3vw; font-size: 12px; color: #67a6b8; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 </style>
 </head>
 <body>
-<div class="box">
-  <h1>◈ J.A.R.V.I.S. // MK-XIII</h1>
-  <div class="sub">NEURAL DESKTOP ASSISTANT • SYSTEM-PORTAL</div>
-  <div class="grid">
-    <div class="card"><b>3D ORBITAL HUD</b>Schwebende Lichtfaden-Kugel mit Live-Sprachwelle, Mausrad-Zoom & System-Menü.</div>
-    <div class="card"><b>STERN-EINGABE</b>Doppelklick-Laserbogen mit Schnellbefehlen, Voice-Control & Live-Updates.</div>
+<canvas id="bg-canvas"></canvas>
+<div class="scanlines"></div>
+<header>
+  <div class="topbar">
+    <div class="brand">◈ J.A.R.V.I.S. <span>// MK-XVII</span></div>
+    <div id="clock"><span class="status-dot"></span>NEURAL CORE ONLINE • SYSTEM-NODE</div>
   </div>
-  <div class="redeem">
-    <input id="code" placeholder="ZUGANGSCODE EINGEBEN...">
-    <button onclick="check()">EINLÖSEN ➤</button>
+  <div class="nav">
+    <button class="tab-btn active" onclick="openTab('overview', this)">01 // ÜBERSICHT</button>
+    <button class="tab-btn demo-btn" id="nav-demo" onclick="openTab('demo', this)">⚡ 02 // LIVE-TESTVERSION</button>
+    <button class="tab-btn" onclick="openTab('origin', this)">03 // ENTSTEHUNG</button>
+    <button class="tab-btn" onclick="openTab('arch', this)">04 // ARCHITEKTUR</button>
+    <button class="tab-btn" onclick="openTab('docs', this)">05 // STEUERUNG</button>
+    <button class="tab-btn cta" id="nav-redeem" onclick="openTab('redeem', this)">◈ CODE EINLÖSEN</button>
   </div>
-  <div id="res"></div>
-</div>
-<script>
-const REPO = "https://githubusercontent.com";
-function check() {
-  const c = document.getElementById("code").value.trim().toUpperCase();
-  const r = document.getElementById("res");
-  r.style.display = "block";
-  if (c === "JARVIS-HUD") {
-    r.innerHTML = "<b>✔ CODE AKZEPTIERT: HINTERGRUND-EDITION (3D-KUGEL)</b><br>Erstellt automatisch den Ordner <code>Jarvis</code> auf deinem Desktop.<br><a class='dl' href='#' onclick=\"dl('hud')\">⬇ INSTALLER HERUNTERLADEN</a>";
-  } else if (c === "JARVIS-CORE") {
-    r.innerHTML = "<b>✔ CODE AKZEPTIERT: SICHTBARE TERMINAL-EDITION</b><br>Erstellt den Ordner <code>Jarvis</code> mit Konsolen-Ansicht auf deinem Desktop.<br><a class='dl' href='#' onclick=\"dl('core')\">⬇ INSTALLER HERUNTERLADEN</a>";
-  } else {
-    r.innerHTML = "<b>✕ UNGÜLTIGER CODE</b><br>Bitte gültigen Zugangscode eingeben.";
-  }
-}
-function dl(mode) {
-  const startFile = mode === "hud" ? "Jarvis_Hintergrund.bat" : "Jarvis_Sichtbar.bat";
-  const bat = `@echo off\r\nmkdir "%USERPROFILE%\\Desktop\\Jarvis" 2>nul\r\ncd /d "%USERPROFILE%\\Desktop\\Jarvis"\r\necho Lade J.A.R.V.I.S. (${mode.toUpperCase()})...\r\ncurl -sL "${REPO}/hud.py" -o hud.py\r\ncurl -sL "${REPO}/eingabe.py" -o eingabe.py\r\ncurl -sL "${REPO}/jarvis.pyw" -o jarvis.pyw\r\ncurl -sL "${REPO}/befehle.py" -o befehle.py\r\ncurl -sL "${REPO}/${startFile}" -o "${startFile}"\r\necho Fertig! Starte J.A.R.V.I.S....\r\nstart "" "${startFile}"\r\n`;
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([bat], {type: "application/bat"}));
-  a.download = `Jarvis_${mode.toUpperCase()}_Setup.bat`;
-  a.click();
-}
-</script>
-</body>
-</html>
+</header>
+<main>
+  <div id="tab-overview" class="page active">
+    <div class="hero-full">
+      <div class="orb-stage" onclick="cycleMode()" title="Klicken für Modus-Wechsel">
+        <canvas id="orb-canvas" width="220" height="220"></canvas>
+        <div class="orb-hint" id="orb-label">[ MODE: STANDBY ]</div>
+      </div>
+      <div>
+        <div class="badge">◈ AUTONOMOUS DESKTOP AI • FULLSCREEN EDITION</div>
+        <h1>J.A.R.V.I.S. <span>COMMAND CENTER</span></h1>
